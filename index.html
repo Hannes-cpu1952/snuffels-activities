@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Snuffels Activity Master</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        /* --- DIGITAL APP STYLES --- */
+        body { font-family: 'Comic Sans MS', sans-serif; text-align: center; background-color: #f0f4f8; margin: 0; padding: 20px; }
+        .no-print { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        #star-badge { font-size: 1.5rem; background: gold; display: inline-block; padding: 10px 20px; border-radius: 50px; border: 3px solid #DAA520; margin-bottom: 15px; }
+        .button-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 20px 0; }
+        button { padding: 15px 5px; border-radius: 12px; border: none; color: white; font-weight: bold; cursor: pointer; font-size: 0.9rem; }
+        .high { background: #ff5252; } .creative { background: #4caf50; } .quiet { background: #2196f3; }
+        #display { font-size: 1.2rem; margin: 20px; min-height: 60px; color: #333; }
+        #timer-container { width: 100%; background: #ddd; border-radius: 20px; height: 20px; display: none; overflow: hidden; }
+        #timer-bar { width: 100%; height: 100%; background: #ff9800; transition: width 1s linear; }
+        .print-btn { background: #673ab7; margin-top: 20px; width: 100%; font-size: 1.2rem; }
+
+        /* --- A5 PRINT STYLES --- */
+        .a5-page {
+            width: 148mm; height: 210mm; background: white; margin: 40px auto;
+            padding: 3mm; box-sizing: border-box; page-break-after: always;
+            border: 1px solid #ccc; position: relative; overflow: hidden;
+        }
+        .content-area { border: 2px dashed #bbb; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; font-size: 2.5rem; }
+        canvas { border: 3px solid #333; max-width: 90%; }
+        
+        @media print {
+            @page { size: A5; margin: 0; }
+            body { background: white; padding: 0; }
+            .no-print { display: none; }
+            .a5-page { margin: 0; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print">
+        <div id="star-badge">⭐ Stars: <span id="star-count">0</span></div>
+        <h1>🚀 Snuffels App</h1>
+        <div class="button-grid">
+            <button class="high" onclick="startMission('high')">RUN! 🏃‍♂️</button>
+            <button class="creative" onclick="startMission('creative')">BUILD! 🎨</button>
+            <button class="quiet" onclick="startMission('quiet')">FIND! 🔎</button>
+        </div>
+        <div id="display">Tap a button to play!</div>
+        <div id="timer-container"><div id="timer-bar"></div></div>
+        <button class="print-btn" onclick="window.print()">🖨️ Print My Snuffels Book Pages</button>
+    </div>
+
+    <div class="a5-page"><div class="content-area">
+        <h1>🐾 My Snuffels Book</h1>
+        <p>This book belongs to the explorer:</p>
+        <div style="border-bottom: 2px solid #333; width: 80%; height: 50px; margin: 20px 0;"></div>
+        <p style="font-size: 0.8rem; color: #666;">(Write your name here)</p>
+        <div style="font-size: 50px; margin-top: 20px;">🐶</div>
+    </div></div>
+
+    <div class="a5-page"><div class="content-area">
+        <h2>🔎 Spot 3 Differences!</h2>
+        <div class="grid"><div>🌳</div><div>🌸</div><div>🦋</div><div>🍄</div><div>🏡</div><div>🎾</div><div>☀️</div><div>🐝</div></div>
+        <hr style="width:80%; margin: 20px;">
+        <div class="grid"><div>🌳</div><div>🍎</div><div>🦋</div><div>🍄</div><div>🚗</div><div>🎾</div><div>☀️</div><div>☁️</div></div>
+    </div></div>
+
+    <div class="a5-page"><div class="content-area">
+        <h2>🌀 Help Snuffels!</h2>
+        <canvas id="mazeCanvas" width="350" height="350"></canvas>
+        <p>Get from the 🐶 to the 🦴!</p>
+    </div></div>
+
+    <div class="a5-page"><div class="content-area">
+        <h2>✍️ Trace the Name</h2>
+        <div style="font-size: 60px; color: #eee; border-bottom: 2px dashed #ccc; letter-spacing: 10px;">SNUFFELS</div>
+        <p style="margin-top: 50px; color: #ddd; font-size: 30px; letter-spacing: 10px;">A B C D E F G</p>
+    </div></div>
+
+    <div class="a5-page"><div class="content-area">
+        <h2>🔢 Connect the Dots</h2>
+        <svg width="200" height="200"><circle cx="100" cy="20" r="5"/><text x="105" y="20">1</text><circle cx="180" cy="80" r="5"/><text x="185" y="80">2</text><circle cx="150" cy="180" r="5"/><text x="155" y="180">3</text><circle cx="50" cy="180" r="5"/><text x="35" y="180">4</text><circle cx="20" cy="80" r="5"/><text x="5" y="80">5</text></svg>
+        <p>Follow 1 to 5!</p>
+    </div></div>
+
+    <div class="a5-page"><div class="content-area">
+        <h2>🕵️ Scavenger Hunt</h2>
+        <ul style="text-align: left; list-style: none;">
+            <li>⬜ Red Ball</li><li>⬜ Blue Butterfly</li><li>⬜ Yellow Flower</li><li>⬜ Water Bowl</li><li>⬜ Green Frog</li>
+        </ul>
+        <div style="margin-top: 30px; border: 3px dashed gold; padding: 20px; border-radius: 50%;">
+            <strong>SNUFFELS SCOUT</strong><br>🐶
+        </div>
+    </div></div>
+
+    <script>
+        // APP LOGIC
+        let stars = 0;
+        let timer;
+        const library = {
+            high: ["Do 10 frog jumps!", "Run to the door and back!", "Dance like a robot!"],
+            creative: ["Draw a purple dog!", "Build a shoe tower!", "Make a paper hat!"],
+            quiet: ["Find 3 blue things!", "Count the windows!", "Sit still like a statue!"]
+        };
+
+        function startMission(type) {
+            const pick = library[type][Math.floor(Math.random()*library[type].length)];
+            document.getElementById('display').innerText = pick;
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(pick));
+            
+            clearInterval(timer);
+            document.getElementById('timer-container').style.display = 'block';
+            let timeLeft = 60;
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer-bar').style.width = (timeLeft/60)*100 + "%";
+                if(timeLeft <= 0) {
+                    clearInterval(timer);
+                    stars++;
+                    document.getElementById('star-count').innerText = stars;
+                    document.getElementById('display').innerText = "⭐ MISSION COMPLETE! ⭐";
+                }
+            }, 1000);
+        }
+
+        // MAZE LOGIC
+        const canvas = document.getElementById('mazeCanvas');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            ctx.beginPath();
+            for(let i=0; i<350; i+=35){
+                for(let j=0; j<350; j+=35){
+                    ctx.moveTo(i, j);
+                    if(Math.random() > 0.5) ctx.lineTo(i+35, j+35); else ctx.lineTo(i+35, j);
+                }
+            }
+            ctx.stroke();
+        }
+    </script>
+</body>
+</html>
